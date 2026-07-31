@@ -1,0 +1,272 @@
+{{!
+    My Students Progress block template.
+    Design: Teacher view of student progress with paginated student list
+
+    @package    block_my_students_progress
+    @copyright  2025 AI Grader <support@aigrader.io>
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+}}
+<div class="msp-container" data-region="my-students-progress">
+    <div class="msp-content">
+        {{^hascourses}}
+        <div class="msp-empty">
+            <svg class="msp-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <p class="msp-empty-text">{{#str}}nocourses, block_my_students_progress{{/str}}</p>
+        </div>
+        {{/hascourses}}
+
+        {{#hascourses}}
+        {{! Summary Stats }}
+        <div class="msp-summary">
+            <div class="msp-summary-stat">
+                <span class="msp-stat-number">{{totalcourses}}</span>
+                <span class="msp-stat-label">Courses</span>
+            </div>
+            <div class="msp-summary-stat">
+                <span class="msp-stat-number">{{totalstudents}}</span>
+                <span class="msp-stat-label">{{#str}}students, block_my_students_progress{{/str}}</span>
+            </div>
+        </div>
+
+        {{! Search Boxes }}
+        <div class="msp-search-row">
+            <div class="msp-search-box">
+                <svg class="msp-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <input type="text" class="msp-search-input" data-action="search-course" placeholder="{{#str}}searchcourse, block_my_students_progress{{/str}}">
+            </div>
+            <div class="msp-search-box">
+                <svg class="msp-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <input type="text" class="msp-search-input" data-action="search-student" placeholder="{{#str}}searchstudent, block_my_students_progress{{/str}}">
+            </div>
+        </div>
+
+        {{! Filter Labels }}
+        <div class="msp-filter-labels">
+            <button type="button" class="msp-filter-label msp-filter-active" data-filter="all">
+                {{#str}}filterall, block_my_students_progress{{/str}}
+            </button>
+            <button type="button" class="msp-filter-label msp-filter-completed" data-filter="completed">
+                {{#str}}filtercompleted, block_my_students_progress{{/str}}
+            </button>
+            <button type="button" class="msp-filter-label msp-filter-inprogress" data-filter="inprogress">
+                {{#str}}filterinprogress, block_my_students_progress{{/str}}
+            </button>
+            <button type="button" class="msp-filter-label msp-filter-notstarted" data-filter="notstarted">
+                {{#str}}filternotstarted, block_my_students_progress{{/str}}
+            </button>
+        </div>
+
+        {{! Sort and Toggle Controls }}
+        <div class="msp-controls">
+            <div class="msp-sort-labels">
+                <span class="msp-sort-label-text">{{#str}}sortby, block_my_students_progress{{/str}}:</span>
+                <button type="button" class="msp-sort-label msp-sort-active" data-sort="name">
+                    {{#str}}sortname, block_my_students_progress{{/str}}
+                </button>
+                <button type="button" class="msp-sort-label" data-sort="progress">
+                    {{#str}}sortprogress, block_my_students_progress{{/str}}
+                </button>
+                <button type="button" class="msp-sort-label" data-sort="students">
+                    {{#str}}students, block_my_students_progress{{/str}}
+                </button>
+            </div>
+            
+            <div class="msp-toggle-btns">
+                <button type="button" class="msp-toggle-btn" data-action="collapse-all">
+                    <svg class="msp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 14 10 14 10 20"/>
+                        <polyline points="20 10 14 10 14 4"/>
+                        <line x1="14" y1="10" x2="21" y2="3"/>
+                        <line x1="3" y1="21" x2="10" y2="14"/>
+                    </svg>
+                    {{#str}}collapseall, block_my_students_progress{{/str}}
+                </button>
+                <button type="button" class="msp-toggle-btn" data-action="expand-all">
+                    <svg class="msp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 3 21 3 21 9"/>
+                        <polyline points="9 21 3 21 3 15"/>
+                        <line x1="21" y1="3" x2="14" y2="10"/>
+                        <line x1="3" y1="21" x2="10" y2="14"/>
+                    </svg>
+                    {{#str}}expandall, block_my_students_progress{{/str}}
+                </button>
+            </div>
+        </div>
+
+        {{! Course Categories }}
+        <div class="msp-categories">
+            {{#categories}}
+            <div class="msp-category msp-collapsed" data-categoryid="{{categoryid}}">
+                <div class="msp-category-header" role="button" tabindex="0" data-action="toggle-category" aria-expanded="false">
+                    <svg class="msp-category-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 9l6 6 6-6"/>
+                    </svg>
+                    <span class="msp-category-name">{{categoryname}}</span>
+                    <div class="msp-category-indicators">
+                        <span class="msp-category-count msp-count-total" title="Total courses">{{coursecount}}</span>
+                        <span class="msp-category-count msp-count-remaining {{catstatusclass}}" title="{{catcompleted}} complete, {{catinprogress}} in progress, {{catnotstarted}} not started">
+                            {{#catallcomplete}}
+                            <svg class="msp-cat-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            {{/catallcomplete}}
+                            {{^catallcomplete}}{{catremaining}}{{/catallcomplete}}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="msp-category-content">
+                    <div class="msp-courses">
+                        {{#courses}}
+                        <div class="msp-course" data-courseid="{{courseid}}" data-progress="{{avgprogress}}" data-students="{{studentcount}}" data-enddate="{{enddatesort}}">
+                            <div class="msp-course-header">
+                                <div class="msp-course-info">
+                                    <a href="{{courseurl}}" class="msp-course-name">{{coursename}}</a>
+                                    <p class="msp-course-meta">
+                                        <span class="msp-meta-item"><strong>{{studentcount}}</strong> {{#str}}students, block_my_students_progress{{/str}}</span>
+                                        <span class="msp-meta-item"><strong>{{avgprogress}}%</strong> {{#str}}avgprogress, block_my_students_progress{{/str}}</span>
+                                        {{#hasstartdate}}<span class="msp-date-item"><span class="msp-date-label">{{#str}}startdate, block_my_students_progress{{/str}}:</span> {{startdate}}</span>{{/hasstartdate}}
+                                        {{#hasenddate}}<span class="msp-date-item"><span class="msp-date-label">{{#str}}expirydate, block_my_students_progress{{/str}}:</span> {{enddate}}</span>{{/hasenddate}}
+                                    </p>
+                                    
+                                    {{! Student Stats Pills }}
+                                    <div class="msp-student-stats">
+                                        <span class="msp-stat-pill msp-pill-complete" title="{{#str}}completed, block_my_students_progress{{/str}}">{{completedcount}}</span>
+                                        <span class="msp-stat-pill msp-pill-inprogress" title="{{#str}}inprogress, block_my_students_progress{{/str}}">{{inprogresscount}}</span>
+                                        <span class="msp-stat-pill msp-pill-notstarted" title="{{#str}}notstarted, block_my_students_progress{{/str}}">{{notstartedcount}}</span>
+                                    </div>
+
+                                    {{! Average Progress Bar }}
+                                    <div class="msp-progress-bar-inline">
+                                        <div class="msp-progress-bar-track">
+                                            <div class="msp-progress-bar-fill" style="width: {{avgprogresswidth}}%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{! Progress Circle }}
+                                <div class="msp-progress-wrapper">
+                                    <div class="msp-progress-circle">
+                                        <svg viewBox="0 0 36 36">
+                                            <circle class="msp-progress-bg" cx="18" cy="18" r="15.9155" stroke-width="4"/>
+                                            <circle class="msp-progress-fill" cx="18" cy="18" r="15.9155" stroke-width="4" stroke-dasharray="{{avgprogresswidth}}, 100"/>
+                                        </svg>
+                                        <span class="msp-progress-text">{{avgprogress}}%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{! Student List Section }}
+                            {{#hasstudents}}
+                            <div class="msp-student-section" data-courseid="{{courseid}}">
+                                {{! Pagination Controls }}
+                                <div class="msp-pagination-controls">
+                                    <span class="msp-page-info">Showing <span class="msp-page-showing">0</span> of {{studentcount}} students</span>
+                                    <div class="msp-page-size-btns">
+                                        <button type="button" class="msp-page-size-btn msp-page-active" data-pagesize="20">20</button>
+                                        <button type="button" class="msp-page-size-btn" data-pagesize="50">50</button>
+                                        <button type="button" class="msp-page-size-btn" data-pagesize="100">100</button>
+                                    </div>
+                                </div>
+
+                                {{! Student List }}
+                                <div class="msp-student-list" data-courseid="{{courseid}}">
+                                    {{#students}}
+                                    <div class="msp-student-row" data-studentid="{{studentid}}" data-status="{{status}}" data-progress="{{progress}}">
+                                        <div class="msp-student-info">
+                                            <span class="msp-student-name">{{studentname}}</span>
+                                            <span class="msp-student-meta">
+                                                {{progress}}% complete
+                                                {{#enroldate}} | Start: {{enroldate}}{{/enroldate}}
+                                                {{#iscompleted}} | Completed: {{completeddate}}{{/iscompleted}}
+                                            </span>
+                                            
+                                            {{! Activity Circles }}
+                                            {{#hasactivities}}
+                                            <div class="msp-activities-inline">
+                                                {{#activities}}
+                                                <a href="{{url}}" class="msp-activity-dot {{#iscomplete}}msp-dot-complete{{/iscomplete}}{{#isfailed}}msp-dot-failed{{/isfailed}}{{#ispending}}msp-dot-pending{{/ispending}}" title="{{name}}">
+                                                    {{#iscomplete}}
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                                        <polyline points="20 6 9 17 4 12"/>
+                                                    </svg>
+                                                    {{/iscomplete}}
+                                                    {{#isfailed}}
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                                    </svg>
+                                                    {{/isfailed}}
+                                                    {{#ispending}}
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                                        <circle cx="12" cy="12" r="4"/>
+                                                    </svg>
+                                                    {{/ispending}}
+                                                </a>
+                                                {{/activities}}
+                                                {{#hasmore}}
+                                                <span class="msp-activity-more">+{{morecount}}</span>
+                                                {{/hasmore}}
+                                            </div>
+                                            {{/hasactivities}}
+                                        </div>
+
+                                        {{! Student Progress Bar }}
+                                        <div class="msp-student-progress-bar">
+                                            <div class="msp-progress-bar-track">
+                                                <div class="msp-progress-bar-fill {{statusclass}}" style="width: {{progresswidth}}%;"></div>
+                                            </div>
+                                        </div>
+
+                                        {{! Student Progress Circle }}
+                                        <div class="msp-student-circle">
+                                            <svg viewBox="0 0 36 36">
+                                                <circle class="msp-progress-bg" cx="18" cy="18" r="15.9155" stroke-width="4"/>
+                                                <circle class="msp-progress-fill {{statusclass}}" cx="18" cy="18" r="15.9155" stroke-width="4" stroke-dasharray="{{progresswidth}}, 100"/>
+                                            </svg>
+                                            <span class="msp-student-percent">{{progress}}%</span>
+                                        </div>
+                                    </div>
+                                    {{/students}}
+                                </div>
+
+                                {{! Pagination Buttons }}
+                                <div class="msp-pagination-nav" data-courseid="{{courseid}}">
+                                    <button type="button" class="msp-page-btn msp-page-prev" data-action="prev-page" disabled>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                                        Prev
+                                    </button>
+                                    <span class="msp-page-indicator">Page <span class="msp-current-page">1</span> of <span class="msp-total-pages">1</span></span>
+                                    <button type="button" class="msp-page-btn msp-page-next" data-action="next-page">
+                                        Next
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            {{/hasstudents}}
+                            {{^hasstudents}}
+                            <div class="msp-no-students">
+                                <p>{{#str}}nostudents, block_my_students_progress{{/str}}</p>
+                            </div>
+                            {{/hasstudents}}
+                        </div>
+                        {{/courses}}
+                    </div>
+                </div>
+            </div>
+            {{/categories}}
+        </div>
+        {{/hascourses}}
+    </div>
+</div>

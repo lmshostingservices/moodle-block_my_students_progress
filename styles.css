@@ -1,0 +1,996 @@
+/* =====================================================
+   MY STUDENTS PROGRESS BLOCK - Teacher View
+   Design System: EssayGrader AI Premium SaaS Theme
+   Bootstrap 4/5 Compatible | Moodle 4.1 - 5.0
+   ===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+.msp-container {
+    --msp-primary: var(--primary, #3b82f6);
+    --msp-primary-hover: color-mix(in srgb, var(--primary, #3b82f6) 85%, black);
+    --msp-primary-light: color-mix(in srgb, var(--primary, #3b82f6) 10%, white);
+    
+    --msp-success: #16a34a;
+    --msp-success-light: #dcfce7;
+    --msp-warning: #ea580c;
+    --msp-warning-light: #fed7aa;
+    --msp-danger: #dc2626;
+    --msp-danger-light: #fee2e2;
+    --msp-not-started: #f43f5e;
+    --msp-not-started-light: #ffe4e6;
+    
+    --msp-text: #374151;
+    --msp-text-muted: #6b7280;
+    --msp-text-tertiary: #9ca3af;
+    --msp-border: #e5e7eb;
+    --msp-bg: #f9fafb;
+    --msp-card-bg: #ffffff;
+    
+    --msp-radius-sm: 6px;
+    --msp-radius: 8px;
+    --msp-radius-lg: 10px;
+    --msp-radius-xl: 12px;
+    
+    --msp-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --msp-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    
+    --msp-transition: 0.15s ease;
+    
+    --msp-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --msp-font-mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Consolas', monospace;
+    
+    font-family: var(--msp-font);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--msp-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+.msp-content {
+    padding: 12px;
+}
+
+/* Empty State */
+.msp-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--msp-text-muted);
+}
+
+.msp-empty-icon {
+    width: 48px;
+    height: 48px;
+    stroke: var(--msp-text-tertiary);
+    stroke-width: 1.5;
+}
+
+.msp-empty-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--msp-text-muted);
+    margin: 0;
+}
+
+/* Summary Stats */
+.msp-summary {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.msp-summary-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px;
+    background-color: var(--msp-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius);
+}
+
+.msp-stat-number {
+    font-family: var(--msp-font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--msp-primary);
+}
+
+.msp-stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--msp-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Search Boxes */
+.msp-search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.msp-search-box {
+    position: relative;
+    flex: 1;
+}
+
+.msp-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    stroke: var(--msp-text-muted);
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.msp-search-input {
+    width: 100%;
+    padding: 10px 12px 10px 38px;
+    background-color: var(--msp-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius);
+    color: var(--msp-text);
+    font-family: var(--msp-font);
+    font-size: 14px;
+    transition: all var(--msp-transition);
+}
+
+.msp-search-input::placeholder {
+    color: var(--msp-text-tertiary);
+}
+
+.msp-search-input:focus {
+    outline: none;
+    border-color: var(--msp-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-primary) 20%, transparent);
+}
+
+/* Filter Labels */
+.msp-filter-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.msp-filter-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    background-color: var(--msp-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: 20px;
+    color: var(--msp-text-muted);
+    font-family: var(--msp-font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--msp-transition);
+}
+
+.msp-filter-label:hover {
+    background-color: var(--msp-primary-light);
+    border-color: color-mix(in srgb, var(--msp-primary) 30%, var(--msp-border));
+    color: var(--msp-primary);
+}
+
+.msp-filter-label.msp-filter-active {
+    background-color: var(--msp-primary);
+    border-color: var(--msp-primary);
+    color: white;
+}
+
+.msp-filter-completed:not(.msp-filter-active):hover {
+    background-color: var(--msp-success-light);
+    border-color: var(--msp-success);
+    color: var(--msp-success);
+}
+
+.msp-filter-inprogress:not(.msp-filter-active):hover {
+    background-color: var(--msp-warning-light);
+    border-color: var(--msp-warning);
+    color: var(--msp-warning);
+}
+
+.msp-filter-notstarted:not(.msp-filter-active):hover {
+    background-color: var(--msp-not-started-light);
+    border-color: var(--msp-not-started);
+    color: var(--msp-not-started);
+}
+
+/* Sort Labels */
+.msp-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.msp-sort-labels {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.msp-sort-label-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--msp-text-muted);
+}
+
+.msp-sort-label {
+    display: inline-flex;
+    padding: 6px 12px;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--msp-radius);
+    color: var(--msp-text-muted);
+    font-family: var(--msp-font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--msp-transition);
+}
+
+.msp-sort-label:hover {
+    background-color: var(--msp-bg);
+    color: var(--msp-text);
+}
+
+.msp-sort-label.msp-sort-active {
+    background-color: var(--msp-primary-light);
+    border-color: var(--msp-primary);
+    color: var(--msp-primary);
+}
+
+.msp-toggle-btns {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.msp-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background-color: transparent;
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius);
+    color: var(--msp-text-muted);
+    font-family: var(--msp-font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--msp-transition);
+}
+
+.msp-toggle-btn:hover {
+    background-color: var(--msp-bg);
+    color: var(--msp-text);
+}
+
+.msp-toggle-btn svg,
+.msp-icon {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+/* Categories */
+.msp-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.msp-category {
+    background-color: var(--msp-card-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius);
+    overflow: hidden;
+}
+
+.msp-category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: var(--msp-bg);
+    border-bottom: 1px solid var(--msp-border);
+    cursor: pointer;
+    transition: background-color var(--msp-transition);
+}
+
+.msp-category-header:hover {
+    background-color: color-mix(in srgb, var(--msp-primary) 5%, var(--msp-bg));
+}
+
+.msp-category.msp-collapsed .msp-category-header {
+    border-bottom: none;
+}
+
+.msp-category-chevron {
+    width: 16px;
+    height: 16px;
+    stroke: var(--msp-text-muted);
+    stroke-width: 2;
+    transition: transform 0.2s ease;
+}
+
+.msp-category.msp-collapsed .msp-category-chevron {
+    transform: rotate(-90deg);
+}
+
+.msp-category-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--msp-text);
+}
+
+/* Category Indicators */
+.msp-category-indicators {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.msp-category-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-family: var(--msp-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.msp-count-total {
+    background-color: #e5e7eb;
+    color: #6b7280;
+}
+
+.msp-count-remaining {
+    background-color: var(--msp-warning-light);
+    color: var(--msp-warning);
+}
+
+.msp-count-remaining.msp-cat-complete {
+    background-color: var(--msp-success-light);
+    color: var(--msp-success);
+}
+
+.msp-count-remaining.msp-cat-in-progress {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.msp-count-remaining.msp-cat-not-started {
+    background-color: var(--msp-not-started-light);
+    color: var(--msp-not-started);
+}
+
+.msp-cat-tick {
+    width: 14px;
+    height: 14px;
+    stroke: var(--msp-success);
+    stroke-width: 3;
+}
+
+.msp-category-content {
+    padding: 8px;
+    display: block;
+}
+
+.msp-category.msp-collapsed .msp-category-content {
+    display: none;
+}
+
+/* Courses */
+.msp-courses {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.msp-course {
+    padding: 12px 14px;
+    background-color: var(--msp-card-bg);
+    border: 0.5px solid var(--msp-border);
+    border-radius: var(--msp-radius-sm);
+    transition: all var(--msp-transition);
+}
+
+.msp-course:hover {
+    border-color: color-mix(in srgb, var(--msp-primary) 30%, var(--msp-border));
+}
+
+.msp-course-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.msp-course-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.msp-course-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--msp-text);
+    text-decoration: none;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.msp-course-name:hover {
+    color: var(--msp-primary);
+    text-decoration: none;
+}
+
+.msp-course-meta {
+    font-size: 13px;
+    color: var(--msp-text-muted);
+    line-height: 1.5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 0 0 8px 0;
+}
+
+.msp-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.msp-date-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.msp-date-label {
+    font-weight: 500;
+    color: var(--msp-text-tertiary);
+}
+
+/* Student Stats Pills */
+.msp-student-stats {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.msp-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-family: var(--msp-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: help;
+}
+
+.msp-pill-complete {
+    background-color: var(--msp-success-light);
+    color: var(--msp-success);
+}
+
+.msp-pill-inprogress {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.msp-pill-notstarted {
+    background-color: var(--msp-not-started-light);
+    color: var(--msp-not-started);
+}
+
+/* Progress Bar */
+.msp-progress-bar-inline {
+    margin-top: 8px;
+}
+
+.msp-progress-bar-track {
+    height: 6px;
+    background-color: var(--msp-border);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.msp-progress-bar-fill {
+    height: 100%;
+    background-color: var(--msp-primary);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+/* Progress Circle */
+.msp-progress-wrapper {
+    flex-shrink: 0;
+}
+
+.msp-progress-circle {
+    position: relative;
+    width: 44px;
+    height: 44px;
+}
+
+.msp-progress-circle svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.msp-progress-bg {
+    fill: none;
+    stroke: var(--msp-border);
+    stroke-width: 2;
+}
+
+.msp-progress-fill {
+    fill: none;
+    stroke: var(--msp-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s ease;
+}
+
+.msp-progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--msp-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--msp-text);
+}
+
+/* Student Section */
+.msp-student-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--msp-border);
+}
+
+.msp-student-select {
+    width: 100%;
+    padding: 10px 12px;
+    padding-right: 32px;
+    background-color: var(--msp-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius);
+    color: var(--msp-text);
+    font-family: var(--msp-font);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 16px;
+    transition: all var(--msp-transition);
+}
+
+.msp-student-select:focus {
+    outline: none;
+    border-color: var(--msp-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-primary) 20%, transparent);
+}
+
+/* Student Progress Card */
+.msp-student-progress {
+    margin-top: 12px;
+}
+
+.msp-student-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background-color: var(--msp-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius);
+}
+
+.msp-student-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.msp-student-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--msp-text);
+    margin: 0 0 4px 0;
+}
+
+.msp-student-meta {
+    font-size: 13px;
+    color: var(--msp-text-muted);
+    margin: 0;
+}
+
+.msp-student-circle {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.msp-student-circle svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.msp-student-fill {
+    fill: none;
+    stroke: var(--msp-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.3s ease;
+}
+
+.msp-student-fill.msp-complete {
+    stroke: var(--msp-success);
+}
+
+.msp-student-fill.msp-in-progress {
+    stroke: var(--msp-primary);
+}
+
+.msp-student-fill.msp-not-started {
+    stroke: var(--msp-not-started);
+}
+
+.msp-student-percent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--msp-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--msp-text);
+}
+
+/* Pagination Controls */
+.msp-pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background-color: var(--msp-bg);
+    border-radius: var(--msp-radius);
+}
+
+.msp-page-info {
+    font-size: 13px;
+    color: var(--msp-text-muted);
+}
+
+.msp-page-size-btns {
+    display: flex;
+    gap: 4px;
+}
+
+.msp-page-size-btn {
+    padding: 4px 10px;
+    background-color: transparent;
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius-sm);
+    color: var(--msp-text-muted);
+    font-family: var(--msp-font);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--msp-transition);
+}
+
+.msp-page-size-btn:hover {
+    background-color: var(--msp-primary-light);
+    border-color: var(--msp-primary);
+    color: var(--msp-primary);
+}
+
+.msp-page-size-btn.msp-page-active {
+    background-color: var(--msp-primary);
+    border-color: var(--msp-primary);
+    color: white;
+}
+
+/* Student List */
+.msp-student-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.msp-student-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background-color: var(--msp-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius-sm);
+    transition: all var(--msp-transition);
+}
+
+.msp-student-row:hover {
+    border-color: color-mix(in srgb, var(--msp-primary) 40%, var(--msp-border));
+    background-color: color-mix(in srgb, var(--msp-primary) 3%, var(--msp-bg));
+}
+
+.msp-student-row.msp-page-hidden,
+.msp-student-row.msp-search-hidden,
+.msp-student-row.msp-filter-hidden {
+    display: none !important;
+}
+
+.msp-student-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.msp-student-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--msp-text);
+    display: block;
+    margin-bottom: 2px;
+}
+
+.msp-student-meta {
+    font-size: 12px;
+    color: var(--msp-text-muted);
+    display: block;
+}
+
+/* Activity Circles */
+.msp-activities-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.msp-activity-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    text-decoration: none;
+    transition: all var(--msp-transition);
+}
+
+.msp-activity-dot svg {
+    width: 12px;
+    height: 12px;
+}
+
+.msp-dot-complete {
+    background-color: var(--msp-success-light);
+}
+
+.msp-dot-complete svg {
+    stroke: var(--msp-success);
+}
+
+.msp-dot-failed {
+    background-color: var(--msp-danger-light);
+}
+
+.msp-dot-failed svg {
+    stroke: var(--msp-danger);
+}
+
+.msp-dot-pending {
+    background-color: #e5e7eb;
+}
+
+.msp-dot-pending svg {
+    stroke: #9ca3af;
+}
+
+.msp-activity-dot:hover {
+    transform: scale(1.15);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.msp-activity-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    background-color: var(--msp-border);
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--msp-text-muted);
+}
+
+/* Student Progress Bar */
+.msp-student-progress-bar {
+    flex: 0 0 80px;
+}
+
+.msp-student-progress-bar .msp-progress-bar-track {
+    height: 4px;
+}
+
+.msp-student-progress-bar .msp-progress-bar-fill.msp-complete {
+    background-color: var(--msp-success);
+}
+
+.msp-student-progress-bar .msp-progress-bar-fill.msp-in-progress {
+    background-color: var(--msp-primary);
+}
+
+.msp-student-progress-bar .msp-progress-bar-fill.msp-not-started {
+    background-color: var(--msp-not-started);
+}
+
+/* Student Progress Circle */
+.msp-student-circle {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.msp-student-circle svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.msp-student-circle .msp-progress-fill.msp-complete {
+    stroke: var(--msp-success);
+}
+
+.msp-student-circle .msp-progress-fill.msp-in-progress {
+    stroke: var(--msp-primary);
+}
+
+.msp-student-circle .msp-progress-fill.msp-not-started {
+    stroke: var(--msp-not-started);
+}
+
+.msp-student-percent {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--msp-font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--msp-text);
+}
+
+/* Pagination Navigation */
+.msp-pagination-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 8px;
+}
+
+.msp-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    background-color: var(--msp-bg);
+    border: 1px solid var(--msp-border);
+    border-radius: var(--msp-radius);
+    color: var(--msp-text);
+    font-family: var(--msp-font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--msp-transition);
+}
+
+.msp-page-btn:hover:not(:disabled) {
+    background-color: var(--msp-primary-light);
+    border-color: var(--msp-primary);
+    color: var(--msp-primary);
+}
+
+.msp-page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.msp-page-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.msp-page-indicator {
+    font-size: 13px;
+    color: var(--msp-text-muted);
+}
+
+/* No Students */
+.msp-no-students {
+    padding: 12px;
+    text-align: center;
+    color: var(--msp-text-muted);
+    font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .msp-search-row {
+        flex-direction: column;
+    }
+    
+    .msp-filter-labels {
+        justify-content: center;
+    }
+    
+    .msp-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .msp-toggle-btns {
+        margin-left: 0;
+        justify-content: center;
+    }
+    
+    .msp-course-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .msp-progress-wrapper {
+        align-self: flex-end;
+    }
+}
