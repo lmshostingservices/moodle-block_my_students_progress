@@ -2,6 +2,19 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [1.0.11] - 2026-12-06
+
+### Security
+- **Learners could see their classmates' progress.** A course counted as "taught" when the user
+  had `moodle/course:viewparticipants`, which students hold by default. On a dashboard that shows
+  the block to everyone, every learner saw each classmate's name and completion. Only
+  `block/my_students_progress:viewstudentprogress` (teacher, non-editing teacher, manager) now counts.
+- People who teach no courses no longer see the block (the empty state still shows in editing mode).
+
+### Changed
+- Declared support for Moodle 4.1 to 5.3 (checked on 5.3.2).
+- Added PHPUnit coverage and Moodle plugin CI.
+
 ## [1.0.8] - 2026-04-23
 
 ### Fixed

@@ -44,6 +44,9 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/completionlib.php');
 
+/**
+ * Builds the course and student progress data shown in the block.
+ */
 class teacher_progress_service {
     /**
      * Get all courses a teacher can view student progress for.
@@ -87,7 +90,7 @@ class teacher_progress_service {
 
             if ($coursedata['avgprogress'] >= 100) {
                 $grouped[$catid]['catcompleted']++;
-            } elseif ($coursedata['avgprogress'] > 0) {
+            } else if ($coursedata['avgprogress'] > 0) {
                 $grouped[$catid]['catinprogress']++;
             } else {
                 $grouped[$catid]['catnotstarted']++;
@@ -104,7 +107,7 @@ class teacher_progress_service {
                 $catdata['catstatus']      = 'complete';
                 $catdata['catstatusclass'] = 'msp-cat-complete';
                 $catdata['catallcomplete'] = true;
-            } elseif ($catdata['catinprogress'] > 0 || $catdata['catcompleted'] > 0) {
+            } else if ($catdata['catinprogress'] > 0 || $catdata['catcompleted'] > 0) {
                 $catdata['catstatus']      = 'inprogress';
                 $catdata['catstatusclass'] = 'msp-cat-in-progress';
                 $catdata['catallcomplete'] = false;
@@ -133,15 +136,17 @@ class teacher_progress_service {
     private function get_teaching_courses($userid) {
 
         $courses = enrol_get_users_courses(
-            $userid, true,
+            $userid,
+            true,
             'id, fullname, shortname, category, enddate, startdate, visible'
         );
         $teachingcourses = [];
 
         foreach ($courses as $course) {
             $context = \context_course::instance($course->id);
-            if (has_capability('block/my_students_progress:viewstudentprogress', $context, $userid) ||
-                has_capability('moodle/course:viewparticipants', $context, $userid)) {
+            // Only the block's own capability counts. Students hold moodle/course:viewparticipants
+            // by default, so checking it here showed learners their classmates' progress.
+            if (has_capability('block/my_students_progress:viewstudentprogress', $context, $userid)) {
                 $teachingcourses[$course->id] = $course;
             }
         }
@@ -163,9 +168,10 @@ class teacher_progress_service {
             return [];
         }
 
-        list($insql, $params) = $DB->get_in_or_equal($catids);
+        [$insql, $params] = $DB->get_in_or_equal($catids);
         $cats = $DB->get_records_sql(
-            "SELECT id, name FROM {course_categories} WHERE id $insql", $params
+            "SELECT id, name FROM {course_categories} WHERE id $insql",
+            $params
         );
 
         $result = [];
@@ -195,8 +201,8 @@ class teacher_progress_service {
         $courseurl = new \moodle_url('/course/view.php', ['id' => $course->id]);
         $startdate = $course->startdate > 0
             ? userdate($course->startdate, get_string('strftimedateshort')) : '';
-        $enddate   = $course->enddate   > 0
-            ? userdate($course->enddate,   get_string('strftimedateshort')) : '';
+        $enddate   = $course->enddate > 0
+            ? userdate($course->enddate, get_string('strftimedateshort')) : '';
 
         $base = [
             'courseid'         => $course->id,
@@ -233,11 +239,11 @@ class teacher_progress_service {
         // RC1+RC2+RC3 fix: load activity structure ONCE (course-level modinfo, no userid),
         // then fetch all completion states for all students in one SQL query.
         $completion     = new \completion_info($course);
-        $trackable_cmids = [];
-        $cminfo_map      = [];
+        $trackablecmids = [];
+        $cminfomap      = [];
 
         if ($completion->is_enabled()) {
-            // get_fast_modinfo without a userid returns course-level structure — called once,
+            // The get_fast_modinfo call without a userid returns course-level structure — called once,
             // not once-per-student as the original code did.
             $modinfo = get_fast_modinfo($course);
             foreach ($modinfo->get_cms() as $cm) {
@@ -247,16 +253,16 @@ class teacher_progress_service {
                 if (!$cm->visible) {
                     continue;
                 }
-                $trackable_cmids[]   = $cm->id;
-                $cminfo_map[$cm->id] = $cm;
+                $trackablecmids[]   = $cm->id;
+                $cminfomap[$cm->id] = $cm;
             }
         }
 
-        $trackablecount = count($trackable_cmids);
+        $trackablecount = count($trackablecmids);
 
         // One SQL query covering all students × all trackable CMs — replaces the
         // N×M×2 completion->get_data() calls that ran in the original code.
-        $bulk_completions = $this->get_bulk_completion_states($trackable_cmids, $studentids);
+        $bulkcompletions = $this->get_bulk_completion_states($trackablecmids, $studentids);
 
         $completedcount  = 0;
         $inprogresscount = 0;
@@ -265,32 +271,36 @@ class teacher_progress_service {
         $studentlist     = [];
 
         foreach ($students as $student) {
-            $user_completions = $bulk_completions[$student->id] ?? [];
+            $usercompletions = $bulkcompletions[$student->id] ?? [];
 
-            $user_completed = 0;
-            foreach ($trackable_cmids as $cmid) {
-                $state = $user_completions[$cmid] ?? COMPLETION_INCOMPLETE;
+            $usercompleted = 0;
+            foreach ($trackablecmids as $cmid) {
+                $state = $usercompletions[$cmid] ?? COMPLETION_INCOMPLETE;
                 if ($state == COMPLETION_COMPLETE || $state == COMPLETION_COMPLETE_PASS) {
-                    $user_completed++;
+                    $usercompleted++;
                 }
             }
 
             $progress     = $trackablecount > 0
-                ? (int)round(($user_completed / $trackablecount) * 100) : 0;
+                ? (int)round(($usercompleted / $trackablecount) * 100) : 0;
             $iscompleted  = $progress >= 100;
             $isinprogress = $progress > 0 && $progress < 100;
             $isnotstarted = $progress == 0;
 
-            if ($iscompleted)       $completedcount++;
-            elseif ($isinprogress)  $inprogresscount++;
-            else                    $notstartedcount++;
+            if ($iscompleted) {
+                $completedcount++;
+            } else if ($isinprogress) {
+                $inprogresscount++;
+            } else {
+                $notstartedcount++;
+            }
 
             $totalprogress += $progress;
 
             // Build activity list from pre-loaded in-memory data — zero extra DB queries.
             $activities = [];
-            foreach ($cminfo_map as $cmid => $cm) {
-                $state      = $user_completions[$cmid] ?? COMPLETION_INCOMPLETE;
+            foreach ($cminfomap as $cmid => $cm) {
+                $state      = $usercompletions[$cmid] ?? COMPLETION_INCOMPLETE;
                 $iscomplete = ($state == COMPLETION_COMPLETE || $state == COMPLETION_COMPLETE_PASS);
                 $isfailed   = ($state == COMPLETION_COMPLETE_FAIL);
                 $ispending  = !$iscomplete && !$isfailed;
@@ -320,7 +330,7 @@ class teacher_progress_service {
                 'isnotstarted'  => $isnotstarted,
                 'status'        => $iscompleted ? 'completed' : ($isinprogress ? 'inprogress' : 'notstarted'),
                 'statusclass'   => $iscompleted ? 'msp-complete' : ($isinprogress ? 'msp-in-progress' : 'msp-not-started'),
-                'enroldate'     => $enrolldates[$student->id]    ?? '',
+                'enroldate'     => $enrolldates[$student->id] ?? '',
                 'completeddate' => $iscompleted ? ($completiondates[$student->id] ?? '') : '',
                 'activities'    => array_slice($activities, 0, 8),
                 'hasactivities' => $activitycount > 0,
@@ -355,7 +365,9 @@ class teacher_progress_service {
     private function get_enrolled_students($courseid) {
         $context  = \context_course::instance($courseid);
         $allusers = get_enrolled_users(
-            $context, '', 0,
+            $context,
+            '',
+            0,
             'u.id, u.firstname, u.lastname, u.email, u.firstnamephonetic, u.lastnamephonetic, u.middlename, u.alternatename',
             'u.lastname, u.firstname'
         );
@@ -387,14 +399,14 @@ class teacher_progress_service {
             return [];
         }
 
-        [$cm_sql, $cm_params] = $DB->get_in_or_equal($cmids,   SQL_PARAMS_NAMED, 'cm');
-        [$u_sql,  $u_params]  = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
+        [$cmsql, $cmparams] = $DB->get_in_or_equal($cmids, SQL_PARAMS_NAMED, 'cm');
+        [$usql, $uparams]  = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
 
         $rows = $DB->get_records_sql(
             "SELECT id, userid, coursemoduleid, completionstate
                FROM {course_modules_completion}
-              WHERE coursemoduleid $cm_sql AND userid $u_sql",
-            array_merge($cm_params, $u_params)
+              WHERE coursemoduleid $cmsql AND userid $usql",
+            array_merge($cmparams, $uparams)
         );
 
         $result = [];
@@ -420,14 +432,14 @@ class teacher_progress_service {
             return [];
         }
 
-        [$in_sql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
+        [$insql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
         $params['courseid'] = $courseid;
 
         $rows = $DB->get_records_sql(
             "SELECT ue.userid, MIN(ue.timecreated) AS enroldate
                FROM {user_enrolments} ue
                JOIN {enrol} e ON e.id = ue.enrolid
-              WHERE ue.userid $in_sql AND e.courseid = :courseid
+              WHERE ue.userid $insql AND e.courseid = :courseid
               GROUP BY ue.userid",
             $params
         );
@@ -457,13 +469,13 @@ class teacher_progress_service {
             return [];
         }
 
-        [$in_sql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
+        [$insql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
         $params['courseid'] = $courseid;
 
         $rows = $DB->get_records_sql(
             "SELECT userid, timecompleted
                FROM {course_completions}
-              WHERE course = :courseid AND userid $in_sql AND timecompleted IS NOT NULL",
+              WHERE course = :courseid AND userid $insql AND timecompleted IS NOT NULL",
             $params
         );
 

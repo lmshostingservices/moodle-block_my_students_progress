@@ -26,8 +26,9 @@ namespace block_my_students_progress\privacy;
 
 use core_privacy\local\metadata\null_provider;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Privacy provider: the block shows existing data and stores none.
+ */
 class provider implements null_provider {
     /**
      * Get the language string identifier with the component's language file
