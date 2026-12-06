@@ -36,9 +36,11 @@ final class teacher_progress_service_test extends \advanced_testcase {
         $teacher = $gen->create_user();
         $student = $gen->create_user();
         $classmate = $gen->create_user();
+        $assessor = $gen->create_user();
         $gen->enrol_user($teacher->id, $course->id, 'editingteacher');
         $gen->enrol_user($student->id, $course->id, 'student');
         $gen->enrol_user($classmate->id, $course->id, 'student');
+        $gen->enrol_user($assessor->id, $course->id, 'teacher');
 
         $service = new teacher_progress_service();
 

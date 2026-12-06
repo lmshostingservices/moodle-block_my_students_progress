@@ -27,7 +27,7 @@
  *
  * Rewrite reduces this to ~6 queries per course:
  *  1. get_enrolled_users (students)
- *  2. get_enrolled_users (teachers, for exclusion set)
+ *  2. (removed: learners are now picked by capability in step 1)
  *  3. get_bulk_enrol_dates (all students, one query)
  *  4. get_bulk_completion_dates (all students, one query)
  *  5. get_fast_modinfo (once per course, no userid)
@@ -358,29 +358,23 @@ class teacher_progress_service {
     /**
      * Get enrolled students for a course.
      *
-     * RC6 fix: the original code called has_capability() per user to exclude teachers,
-     * creating an N+1 pattern. Now uses two get_enrolled_users() calls: one for all
-     * enrolled users and one to identify teachers, then excludes by set lookup.
+     * One get_enrolled_users() call filtered by moodle/course:isincompletionreports, so
+     * teachers of every kind are left out without a has_capability() check per user.
      *
      * @param int $courseid The course ID
      * @return array Array of student user objects, keyed by user ID
      */
     private function get_enrolled_students($courseid) {
         $context  = \context_course::instance($courseid);
-        $allusers = get_enrolled_users(
+        // Learners are the users Moodle tracks for completion. This leaves out editing and
+        // non-editing teachers and managers in one query, with no per-user checks.
+        return get_enrolled_users(
             $context,
-            '',
+            'moodle/course:isincompletionreports',
             0,
             'u.id, u.firstname, u.lastname, u.email, u.firstnamephonetic, u.lastnamephonetic, u.middlename, u.alternatename',
             'u.lastname, u.firstname'
         );
-
-        // Identify users with course-update capability (teachers/managers) in one call
-        // rather than one has_capability() check per enrolled user.
-        $teachers   = get_enrolled_users($context, 'moodle/course:update', 0, 'u.id');
-        $teacherids = array_fill_keys(array_keys($teachers), true);
-
-        return array_filter($allusers, fn($u) => !isset($teacherids[$u->id]));
     }
 
     /**
