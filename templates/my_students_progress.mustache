@@ -1,10 +1,141 @@
 {{!
-    My Students Progress block template.
-    Design: Teacher view of student progress with paginated student list
+    This file is part of Moodle - http://moodle.org/
 
-    @package    block_my_students_progress
-    @copyright  2025 AI Grader <support@aigrader.io>
-    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_my_students_progress/my_students_progress
+
+    Teacher view of student progress, grouped by category, with a paginated student list.
+
+    Example context (json):
+    {
+        "hascourses": true,
+        "categories": [
+            {
+                "categoryid": "2",
+                "categoryname": "Certificate III in Fitness",
+                "courses": [
+                    {
+                        "courseid": "4",
+                        "coursename": "HLTWHS001 Participate in workplace health and safety",
+                        "courseurl": "https://example.com/course/view.php?id=2",
+                        "studentcount": 12,
+                        "hasstudents": true,
+                        "completedcount": 2,
+                        "inprogresscount": 7,
+                        "notstartedcount": 3,
+                        "avgprogress": 44,
+                        "avgprogresswidth": 44,
+                        "startdate": "8 October",
+                        "hasstartdate": true,
+                        "enddate": "2 December",
+                        "hasenddate": true,
+                        "enddatesort": "2026-12-02",
+                        "students": [
+                            {
+                                "studentid": "8",
+                                "studentname": "Liam Brown",
+                                "email": "liam@example.com",
+                                "progress": 33,
+                                "progresswidth": 33,
+                                "iscompleted": false,
+                                "isinprogress": true,
+                                "isnotstarted": false,
+                                "status": "inprogress",
+                                "statusclass": "msp-in-progress",
+                                "enroldate": "6 December",
+                                "completeddate": "",
+                                "activities": [
+                                    {
+                                        "cmid": "3",
+                                        "name": "Knowledge assessment (HLTWHS001)",
+                                        "modname": "quiz",
+                                        "iscomplete": true,
+                                        "isfailed": false,
+                                        "ispending": false,
+                                        "url": "https://example.com/mod/page/view.php?id=1"
+                                    },
+                                    {
+                                        "cmid": "5",
+                                        "name": "Learner guide (HLTWHS001)",
+                                        "modname": "page",
+                                        "iscomplete": false,
+                                        "isfailed": false,
+                                        "ispending": true,
+                                        "url": "https://example.com/mod/page/view.php?id=1"
+                                    }
+                                ],
+                                "hasactivities": true,
+                                "activitycount": 3,
+                                "hasmore": false,
+                                "morecount": 0
+                            },
+                            {
+                                "studentid": "12",
+                                "studentname": "Ryan Cooper",
+                                "email": "ryan@example.com",
+                                "progress": 33,
+                                "progresswidth": 33,
+                                "iscompleted": false,
+                                "isinprogress": true,
+                                "isnotstarted": false,
+                                "status": "inprogress",
+                                "statusclass": "msp-in-progress",
+                                "enroldate": "6 December",
+                                "completeddate": "",
+                                "activities": [
+                                    {
+                                        "cmid": "3",
+                                        "name": "Knowledge assessment (HLTWHS001)",
+                                        "modname": "quiz",
+                                        "iscomplete": true,
+                                        "isfailed": false,
+                                        "ispending": false,
+                                        "url": "https://example.com/mod/page/view.php?id=1"
+                                    },
+                                    {
+                                        "cmid": "5",
+                                        "name": "Learner guide (HLTWHS001)",
+                                        "modname": "page",
+                                        "iscomplete": false,
+                                        "isfailed": false,
+                                        "ispending": true,
+                                        "url": "https://example.com/mod/page/view.php?id=1"
+                                    }
+                                ],
+                                "hasactivities": true,
+                                "activitycount": 3,
+                                "hasmore": false,
+                                "morecount": 0
+                            }
+                        ]
+                    }
+                ],
+                "catcompleted": 0,
+                "catinprogress": 3,
+                "catnotstarted": 0,
+                "catremaining": 3,
+                "coursecount": 3,
+                "catstatus": "inprogress",
+                "catstatusclass": "msp-cat-in-progress",
+                "catallcomplete": false
+            }
+        ],
+        "totalcourses": 6,
+        "totalstudents": 72
+    }
 }}
 <div class="msp-container" data-region="my-students-progress">
     <div class="msp-content">

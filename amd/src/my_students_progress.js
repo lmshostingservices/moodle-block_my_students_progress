@@ -2,7 +2,6 @@
  * My Students Progress block JavaScript.
  *
  * @module     block_my_students_progress/my_students_progress
- * @package    block_my_students_progress
  * @copyright  2025 AI Grader <support@aigrader.io>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -12,6 +11,9 @@ define([], function() {
 
     var pageState = {};
 
+    /**
+     * Init.
+     */
     function init() {
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', function() {
@@ -22,6 +24,9 @@ define([], function() {
         }
     }
 
+    /**
+     * Init block.
+     */
     function initBlock() {
         var containers = document.querySelectorAll('[data-region="my-students-progress"]');
 
@@ -37,6 +42,11 @@ define([], function() {
         });
     }
 
+    /**
+     * Init category toggles.
+     *
+     * @param {*} container container
+     */
     function initCategoryToggles(container) {
         var categoryHeaders = container.querySelectorAll('.msp-category-header[data-action="toggle-category"]');
 
@@ -55,6 +65,11 @@ define([], function() {
         });
     }
 
+    /**
+     * Toggle category.
+     *
+     * @param {*} header header
+     */
     function toggleCategory(header) {
         var category = header.closest('.msp-category');
         if (!category) {
@@ -72,6 +87,11 @@ define([], function() {
         }
     }
 
+    /**
+     * Init bulk controls.
+     *
+     * @param {*} container container
+     */
     function initBulkControls(container) {
         var collapseAllBtn = container.querySelector('[data-action="collapse-all"]');
         var expandAllBtn = container.querySelector('[data-action="expand-all"]');
@@ -91,6 +111,11 @@ define([], function() {
         }
     }
 
+    /**
+     * Collapse all categories.
+     *
+     * @param {*} container container
+     */
     function collapseAllCategories(container) {
         var categories = container.querySelectorAll('.msp-category');
 
@@ -103,6 +128,11 @@ define([], function() {
         });
     }
 
+    /**
+     * Expand all categories.
+     *
+     * @param {*} container container
+     */
     function expandAllCategories(container) {
         var categories = container.querySelectorAll('.msp-category');
 
@@ -115,6 +145,11 @@ define([], function() {
         });
     }
 
+    /**
+     * Init filter sort.
+     *
+     * @param {*} container container
+     */
     function initFilterSort(container) {
         var filterLabels = container.querySelectorAll('.msp-filter-label[data-filter]');
         filterLabels.forEach(function(label) {
@@ -165,6 +200,12 @@ define([], function() {
         }
     }
 
+    /**
+     * Filter students.
+     *
+     * @param {*} container container
+     * @param {*} filter filter
+     */
     function filterStudents(container, filter) {
         var studentRows = container.querySelectorAll('.msp-student-row');
 
@@ -206,6 +247,12 @@ define([], function() {
         });
     }
 
+    /**
+     * Sort courses.
+     *
+     * @param {*} container container
+     * @param {*} sortBy sortBy
+     */
     function sortCourses(container, sortBy) {
         var courseLists = container.querySelectorAll('.msp-courses');
 
@@ -237,6 +284,12 @@ define([], function() {
         });
     }
 
+    /**
+     * Search courses.
+     *
+     * @param {*} container container
+     * @param {*} query query
+     */
     function searchCourses(container, query) {
         var courses = container.querySelectorAll('.msp-course');
         var normalizedQuery = query.toLowerCase().trim();
@@ -244,7 +297,7 @@ define([], function() {
         courses.forEach(function(course) {
             var courseName = course.querySelector('.msp-course-name');
             var name = courseName ? courseName.textContent.toLowerCase().trim() : '';
-            
+
             if (normalizedQuery === '' || name.indexOf(normalizedQuery) !== -1) {
                 course.style.display = '';
             } else {
@@ -255,6 +308,12 @@ define([], function() {
         updateCategoryCounts(container);
     }
 
+    /**
+     * Search students.
+     *
+     * @param {*} container container
+     * @param {*} query query
+     */
     function searchStudents(container, query) {
         var normalizedQuery = query.toLowerCase().trim();
         var studentRows = container.querySelectorAll('.msp-student-row');
@@ -279,6 +338,11 @@ define([], function() {
         });
     }
 
+    /**
+     * Init pagination.
+     *
+     * @param {*} container container
+     */
     function initPagination(container) {
         var studentSections = container.querySelectorAll('.msp-student-section');
 
@@ -304,7 +368,7 @@ define([], function() {
                 btn.addEventListener('click', function(e) {
                     e.preventDefault();
                     var newSize = parseInt(btn.getAttribute('data-pagesize'), 10);
-                    
+
                     pageSizeBtns.forEach(function(b) {
                         b.classList.remove('msp-page-active');
                     });
@@ -342,6 +406,11 @@ define([], function() {
         });
     }
 
+    /**
+     * Get visible rows.
+     *
+     * @param {*} section section
+     */
     function getVisibleRows(section) {
         var studentList = section.querySelector('.msp-student-list');
         if (!studentList) {
@@ -355,12 +424,24 @@ define([], function() {
         });
     }
 
+    /**
+     * Get total pages.
+     *
+     * @param {*} section section
+     * @param {*} courseid courseid
+     */
     function getTotalPages(section, courseid) {
         var visibleRows = getVisibleRows(section);
         var pageSize = pageState[courseid].pageSize;
         return Math.max(1, Math.ceil(visibleRows.length / pageSize));
     }
 
+    /**
+     * Update pagination.
+     *
+     * @param {*} section section
+     * @param {*} courseid courseid
+     */
     function updatePagination(section, courseid) {
         var state = pageState[courseid];
         if (!state) {
@@ -399,8 +480,6 @@ define([], function() {
             visibleIndex++;
         });
 
-        var showingCount = Math.min(state.pageSize, visibleRows.length - startIndex);
-        showingCount = Math.max(0, showingCount);
 
         var showingEl = section.querySelector('.msp-page-showing');
         if (showingEl) {
@@ -429,6 +508,11 @@ define([], function() {
         }
     }
 
+    /**
+     * Update category counts.
+     *
+     * @param {*} container container
+     */
     function updateCategoryCounts(container) {
         var categories = container.querySelectorAll('.msp-category');
 

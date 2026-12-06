@@ -16,6 +16,7 @@
 
 namespace block_my_students_progress;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(teacher_progress_service::class)]
 /**
  * Tests for the teacher progress service.
  *

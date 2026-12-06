@@ -13,7 +13,7 @@
     --msp-primary: var(--primary, #3b82f6);
     --msp-primary-hover: color-mix(in srgb, var(--primary, #3b82f6) 85%, black);
     --msp-primary-light: color-mix(in srgb, var(--primary, #3b82f6) 10%, white);
-    
+
     --msp-success: #16a34a;
     --msp-success-light: #dcfce7;
     --msp-warning: #ea580c;
@@ -22,27 +22,27 @@
     --msp-danger-light: #fee2e2;
     --msp-not-started: #f43f5e;
     --msp-not-started-light: #ffe4e6;
-    
+
     --msp-text: #374151;
     --msp-text-muted: #6b7280;
     --msp-text-tertiary: #9ca3af;
     --msp-border: #e5e7eb;
     --msp-bg: #f9fafb;
-    --msp-card-bg: #ffffff;
-    
+    --msp-card-bg: #fff;
+
     --msp-radius-sm: 6px;
     --msp-radius: 8px;
     --msp-radius-lg: 10px;
     --msp-radius-xl: 12px;
-    
+
     --msp-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
     --msp-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-    
+
     --msp-transition: 0.15s ease;
-    
+
     --msp-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --msp-font-mono: 'JetBrains Mono', 'SF Mono', Monaco, 'Consolas', monospace;
-    
+
     font-family: var(--msp-font);
     font-size: 14px;
     line-height: 1.5;
@@ -596,10 +596,6 @@
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
     background-size: 16px;
     transition: all var(--msp-transition);
 }
@@ -759,10 +755,10 @@
     background-color: color-mix(in srgb, var(--msp-primary) 3%, var(--msp-bg));
 }
 
-.msp-student-row.msp-page-hidden,
-.msp-student-row.msp-search-hidden,
-.msp-student-row.msp-filter-hidden {
-    display: none !important;
+.msp-container .msp-student-row.msp-page-hidden,
+.msp-container .msp-student-row.msp-search-hidden,
+.msp-container .msp-student-row.msp-filter-hidden {
+    display: none;
 }
 
 .msp-student-info {
@@ -835,7 +831,7 @@
 
 .msp-activity-dot:hover {
     transform: scale(1.15);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 }
 
 .msp-activity-more {
@@ -970,26 +966,26 @@
     .msp-search-row {
         flex-direction: column;
     }
-    
+
     .msp-filter-labels {
         justify-content: center;
     }
-    
+
     .msp-controls {
         flex-direction: column;
         align-items: stretch;
     }
-    
+
     .msp-toggle-btns {
         margin-left: 0;
         justify-content: center;
     }
-    
+
     .msp-course-header {
         flex-direction: column;
         align-items: stretch;
     }
-    
+
     .msp-progress-wrapper {
         align-self: flex-end;
     }
