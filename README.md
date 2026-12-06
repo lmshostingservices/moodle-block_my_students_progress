@@ -2,7 +2,8 @@
 
 See how every learner in the courses you teach is getting on, from your Dashboard, without opening each course.
 
-- One row per learner with course completion, activities done and last access.
+- Each course shows average progress, then every learner as completed, in progress or not started.
+- Search by course or learner, filter by status and sort by name or progress.
 - Lists only learners: teachers, non-editing teachers and managers are left out.
 - Only people who can view student progress in a course (teacher, non-editing teacher, manager) see it.
 - Each block instance is set up from its own configuration icon.
