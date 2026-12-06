@@ -69,7 +69,8 @@ class teacher_progress_service {
 
         $categories = $this->get_categories($courses);
         $grouped    = [];
-        $totalstudents = 0;
+        // Unique learners across every course, so a student in three courses counts once.
+        $uniquestudents = [];
 
         foreach ($courses as $course) {
             $catid = $course->category;
@@ -86,7 +87,9 @@ class teacher_progress_service {
 
             $coursedata = $this->build_course_data($course);
             $grouped[$catid]['courses'][] = $coursedata;
-            $totalstudents += $coursedata['studentcount'];
+            foreach ($coursedata['students'] as $student) {
+                $uniquestudents[$student['studentid']] = true;
+            }
 
             if ($coursedata['avgprogress'] >= 100) {
                 $grouped[$catid]['catcompleted']++;
@@ -123,7 +126,7 @@ class teacher_progress_service {
             'hascourses'    => true,
             'categories'    => array_values($grouped),
             'totalcourses'  => count($courses),
-            'totalstudents' => $totalstudents,
+            'totalstudents' => count($uniquestudents),
         ];
     }
 

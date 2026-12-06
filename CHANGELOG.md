@@ -10,6 +10,7 @@ All notable changes to this plugin will be documented in this file.
   the block to everyone, every learner saw each classmate's name and completion. Only
   `block/my_students_progress:viewstudentprogress` (teacher, non-editing teacher, manager) now counts.
 - People who teach no courses no longer see the block (the empty state still shows in editing mode).
+- The Students counter counted a learner once per course (6 courses of 12 showed 72). It now counts each learner once.
 
 ### Changed
 - Declared support for Moodle 4.1 to 5.3 (checked on 5.3.2).
